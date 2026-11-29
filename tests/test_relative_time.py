@@ -42,6 +42,8 @@ class Reminder(unittest.TestCase):
 
     def test_clock_time_still_works(self):
         draft, _ = self._parse('Alpha 14:30')
+        self.assertEqual(draft['due'], datetime(2026, 11, 23, 14, 30))
+        draft, _ = self._parse('Alpha 14:30 today')
         self.assertEqual(draft['due'], datetime(2026, 11, 22, 14, 30))
 
 
