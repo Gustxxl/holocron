@@ -99,13 +99,18 @@ class Access(unittest.TestCase):
 
 class ParseAdd(unittest.TestCase):
     def _add(self, text):
-        return events.parse_add(text, LISTS, 'C1', TODAY)
+        return events.parse_add(text, LISTS, 'C1', TODAY, NOW)
 
     def test_time_gets_an_hour(self):
-        draft, problem = self._add('Standup 10:00')
+        draft, problem = self._add('Standup 13:00')
         self.assertIsNone(problem)
         self.assertEqual(draft, {'title': 'Standup', 'list': 'C1',
-                                 'start': datetime(2026, 10, 16, 10), 'end': datetime(2026, 10, 16, 11)})
+                                 'start': datetime(2026, 10, 16, 13), 'end': datetime(2026, 10, 16, 14)})
+
+    def test_past_time_is_tomorrow(self):
+        self.assertEqual(self._add('Sync 11:30')[0]['start'], datetime(2026, 10, 17, 11, 30))
+        self.assertEqual(self._add('Sync 11:30-12:30')[0]['end'], datetime(2026, 10, 17, 12, 30))
+        self.assertEqual(self._add('Sync 11:30 today')[0]['start'], datetime(2026, 10, 16, 11, 30))
 
     def test_date_period_and_calendar(self):
         draft, _ = self._add('Dentist tomorrow 15:30-16:15 #home')

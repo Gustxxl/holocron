@@ -156,7 +156,7 @@ def _due(day, when, today, now):
     start = dates.parse_time(when)
     if start is None:
         return None, f'No such time: {when}'
-    return datetime.combine(day or today, dates.to_time(start)), None
+    return datetime.combine(day or dates.coming(start, today, now), dates.to_time(start)), None
 
 
 def _same_due(task, due):

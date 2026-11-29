@@ -97,7 +97,7 @@ POINTS = {'home': {'address': 'Main 1', 'radius': 100, 'proximity': 'arriving'}}
 
 class ParseAdd(unittest.TestCase):
     def _add(self, text, default='L1'):
-        return tasks.parse_add(text, LISTS, default, POINTS, NOW.date())
+        return tasks.parse_add(text, LISTS, default, POINTS, NOW.date(), NOW)
 
     def _ok(self, text, default='L1'):
         draft, problem = self._add(text, default)
@@ -170,9 +170,18 @@ class ParseAdd(unittest.TestCase):
         self.assertEqual(self._due('bread'), ('bread', None))
 
     def test_bounds(self):
-        self.assertEqual(self._due('Check 0:00')[1], datetime(2026, 10, 11, 0, 0))
+        self.assertEqual(self._due('Check 0:00')[1], datetime(2026, 10, 12, 0, 0))
         self.assertEqual(self._due('Check 23:59')[1], datetime(2026, 10, 11, 23, 59))
-        self.assertEqual(self._due('Check 24:00')[1], datetime(2026, 10, 11, 0, 0))
+        self.assertEqual(self._due('Check 24:00')[1], datetime(2026, 10, 12, 0, 0))
+
+    def test_past_time_is_tomorrow(self):
+        self.assertEqual(self._due('Check 14:59')[1], datetime(2026, 10, 12, 14, 59))
+        self.assertEqual(self._due('Check 15:00')[1], datetime(2026, 10, 11, 15, 0))
+        draft, _ = tasks.parse_add('Check 15:00', LISTS, 'L1', now=NOW.replace(second=40))
+        self.assertEqual(draft['due'], datetime(2026, 10, 11, 15, 0))
+
+    def test_past_time_with_date_stays(self):
+        self.assertEqual(self._due('Check 14:59 today')[1], datetime(2026, 10, 11, 14, 59))
 
     def test_second_time_and_date_stay_in_text(self):
         self.assertEqual(self._due('Swap 10:00 11:00 today tomorrow'),
@@ -186,7 +195,7 @@ class ParseAdd(unittest.TestCase):
     def test_cyrillic(self):
         draft, _ = self._add('Проверить Альфа 00:05 #Покупки')
         self.assertEqual((draft['title'], draft['list'], draft['due']),
-                         ('Проверить Альфа', 'L3', datetime(2026, 10, 11, 0, 5)))
+                         ('Проверить Альфа', 'L3', datetime(2026, 10, 12, 0, 5)))
 
     def test_bad_time(self):
         for when in ('25:00', '23:60'):

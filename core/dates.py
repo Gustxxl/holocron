@@ -82,6 +82,11 @@ def after(text, now):
     return (now + ahead).replace(second=0, microsecond=0) if ahead else None
 
 
+def coming(hhmm, today, now):
+    start = datetime.combine(today, to_time(hhmm))
+    return today + timedelta(days=1) if start < now.replace(second=0, microsecond=0) else today
+
+
 def monday(d):
     return d - timedelta(days=d.weekday())
 

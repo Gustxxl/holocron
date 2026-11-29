@@ -49,7 +49,7 @@ def parse_add(text, lists, default, today=None, now=None):
     later = dates.after(when, now)
     if later and day:
         return None, dates.BOTH
-    span = (later, later + LENGTH) if later else _span(when, day or today)
+    span = (later, later + LENGTH) if later else _span(when, day, today, now)
     if span is None:
         return None, f'No such time: {when}'
     list_id, problem = tasks.pick_list(tags[0] if tags else None, lists, default, 'calendar')
@@ -58,13 +58,14 @@ def parse_add(text, lists, default, today=None, now=None):
     return {'title': ' '.join(words), 'list': list_id, 'start': span[0], 'end': span[1]}, None
 
 
-def _span(when, day):
+def _span(when, day, today, now):
     period = dates.parse_period(when)
-    if period:
-        return dates.period_on(day, *period)
-    start = dates.parse_time(when)
+    start = period[0] if period else dates.parse_time(when)
     if start is None:
         return None
+    day = day or dates.coming(start, today, now)
+    if period:
+        return dates.period_on(day, *period)
     begin = datetime.combine(day, dates.to_time(start))
     return begin, begin + LENGTH
 
